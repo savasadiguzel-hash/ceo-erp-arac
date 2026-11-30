@@ -20,6 +20,7 @@ def get_connection(sunucu: str, veritabani: str, kullanici: str, sifre: str):
                           kullanici=kullanici, sifre=sifre)
         try:
             _conn = pyodbc.connect(dsn, timeout=10)
+            _conn.timeout = 20   # sorgu zaman asimi: kopuk baglantida arayuz sonsuza dek donmasin
             logging.info("Veritabani baglantisi kuruldu: sunucu=%s db=%s", sunucu, veritabani)
         except pyodbc.Error as e:
             logging.error("Veritabani baglanti hatasi: %s", e)
@@ -28,6 +29,25 @@ def get_connection(sunucu: str, veritabani: str, kullanici: str, sifre: str):
             logging.critical("Beklenmeyen baglanti hatasi: %s", e)
             raise
     return _conn
+
+
+def canli_baglanti(sunucu: str, veritabani: str, kullanici: str, sifre: str):
+    """Tekil bağlantıyı döner; kopmuş/bayatlamışsa (boşta kalma, ağ kesintisi,
+    SQL Server yeniden başlaması) kapatıp yeniden kurar."""
+    global _conn
+    if _conn is not None:
+        try:
+            cur = _conn.cursor()
+            try:
+                cur.execute("SELECT 1")
+                cur.fetchone()
+            finally:
+                cur.close()
+            return _conn
+        except Exception as e:
+            logging.warning("Baglanti bayat/kopuk, yeniden kuruluyor: %s", e)
+            baglanti_kapat()
+    return get_connection(sunucu, veritabani, kullanici, sifre)
 
 
 @contextmanager

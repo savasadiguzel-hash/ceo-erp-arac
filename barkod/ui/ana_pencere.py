@@ -543,9 +543,27 @@ class BarkodPencere(QMainWindow):
     ETIKET_MODU = 5
     RECETE_MODU = 6
 
+    @property
+    def conn(self):
+        """Her erişimde bağlantının canlı olduğunu doğrular; kopmuşsa yeniden kurar
+        (eski tekil bağlantı bayatlayınca arayüz 'yanıt vermiyor'a düşüyordu)."""
+        if self._conn is None:
+            return None
+        try:
+            from config import DB_DEFAULTS
+            from db.baglanti import canli_baglanti
+            self._conn = canli_baglanti(**DB_DEFAULTS)
+        except Exception as e:
+            self._durum(f'Veritabanına yeniden bağlanılamadı: {e}')
+        return self._conn
+
+    @conn.setter
+    def conn(self, v):
+        self._conn = v
+
     def __init__(self):
         super().__init__()
-        self.conn = None
+        self._conn = None
         self.depo_adlari: dict = {}
         self._t = None
         self._kart_cache: dict[int, dict] = {}
