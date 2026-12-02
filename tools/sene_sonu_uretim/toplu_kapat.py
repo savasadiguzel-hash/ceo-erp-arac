@@ -27,6 +27,8 @@ PLAN = [('ŞİRKET.11112026-10', '07.04.2026'), ('ŞİRKET.11112026-3', '31.07.2
 USER = 'BDE76801-C1DD-499E-A51B-C23901B28197'
 GIR = (1, 4, 5, 8, 15, 16, 20, 22, 26, 29); CIK = (2, 3, 6, 7, 17, 18, 19, 21, 24, 28)
 COMMIT = '--commit' in sys.argv
+if '--plan' in sys.argv:   # --plan "ŞİRKET.x=GG.AA.YYYY,ŞİRKET.y=GG.AA.YYYY" (sabit PLAN yerine)
+    PLAN = [tuple(p.split('=')) for p in sys.argv[sys.argv.index('--plan') + 1].split(',')]
 if '--sadece' in sys.argv: s_ = sys.argv[sys.argv.index('--sadece') + 1]; PLAN = [p for p in PLAN if p[0] == s_]
 c = get_connection(**DB_DEFAULTS); c.autocommit = False; cur = c.cursor()
 cur.execute("SELECT Id, Adi FROM StokDepoKarti"); DEPO = {r[0]: r[1].strip() for r in cur.fetchall()}

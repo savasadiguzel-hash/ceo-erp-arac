@@ -1,0 +1,5 @@
+[{"plan_no": "PLAN-FAEM-50", "fatura": "GEF2026000000073", "fatura_tarihi": "2026-11-13", "cari": "FATİH EMİRDAĞ FAEM ELEKTRONİK",
+  "emir_tarihi": "2026-11-12 09:00:00", "aciklama": "GEMVOICE IR-610 B ANONS ALICI (TELSİZSİZ) FATİH EMİRDAĞ FAEM",
+  "surec_dipnot": "Fatura: GEF2026000000073 (13.11.2026) - FATİH EMİRDAĞ FAEM ELEKTRONİK",
+  "ana": [{"kod": "GMP-101-230093", "miktar": 50.0, "eksik": 50.0}], "ertelenen": [],
+  "yari_mamul": [{"kod": "YMGMKRT0004", "miktar": 50.0}, {"kod": "YMGMÇBK0001", "miktar": 50.0}], "uyari": [], "bilgi": []}]

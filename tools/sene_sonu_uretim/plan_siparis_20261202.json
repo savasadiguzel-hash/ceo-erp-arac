@@ -1,0 +1,172 @@
+[
+ {
+  "plan_no": "SIP-2050",
+  "fatura": "Satış Siparişi #2050",
+  "fatura_tarihi": "06.11.2026",
+  "cari": "GEREDE BELEDİYE BAŞKANLIĞI",
+  "emir_tarihi": "2026-12-02 09:00:00",
+  "aciklama": "ALICI SİGORTA KARTI - GEREDE BELEDİYESİ",
+  "surec_dipnot": "Satış Siparişi #2050 (06.11.2026) - GEREDE BELEDİYE BAŞKANLIĞI",
+  "ana": [
+   {
+    "kod": "YMGMKRT0004",
+    "miktar": 1.0
+   }
+  ],
+  "ertelenen": [],
+  "yari_mamul": [],
+  "uyari": [],
+  "bilgi": []
+ },
+ {
+  "plan_no": "SIP-2054",
+  "fatura": "Satış Siparişi #2054",
+  "fatura_tarihi": "13.11.2026",
+  "cari": "Makine ve Kimya Endüstrisi A.Ş.",
+  "emir_tarihi": "2026-12-02 09:00:00",
+  "aciklama": "20 MM NAMLU ADAPTÖRÜ - MKE",
+  "surec_dipnot": "Satış Siparişi #2054 (13.11.2026) - Makine ve Kimya Endüstrisi A.Ş.",
+  "ana": [
+   {
+    "kod": "GMP-101-230036",
+    "miktar": 7.0
+   }
+  ],
+  "ertelenen": [],
+  "yari_mamul": [],
+  "uyari": [],
+  "bilgi": []
+ },
+ {
+  "plan_no": "SIP-2060",
+  "fatura": "Satış Siparişi #2060",
+  "fatura_tarihi": "20.11.2026",
+  "cari": "OĞUZ YILMAZ",
+  "emir_tarihi": "2026-12-02 09:00:00",
+  "aciklama": "GEMVOICE IR-610 VHF ALICI - OĞUZ YILMAZ",
+  "surec_dipnot": "Satış Siparişi #2060 (20.11.2026) - OĞUZ YILMAZ",
+  "ana": [
+   {
+    "kod": "GMP-101-230063",
+    "miktar": 4.0
+   }
+  ],
+  "ertelenen": [],
+  "yari_mamul": [
+   {
+    "kod": "YMGMKRT0004",
+    "miktar": 4.0
+   },
+   {
+    "kod": "YMGMÇBK0001",
+    "miktar": 4.0
+   }
+  ],
+  "uyari": [],
+  "bilgi": []
+ },
+ {
+  "plan_no": "SIP-2061",
+  "fatura": "Satış Siparişi #2061",
+  "fatura_tarihi": "23.11.2026",
+  "cari": "UNİROBOTİCS ROBOTİK SİSTEMLER SAN.VE TİC.A.Ş.",
+  "emir_tarihi": "2026-12-02 09:00:00",
+  "aciklama": "NAMLU ADAPTÖRLERİ + BORESIGHTER L - UNİROBOTİCS",
+  "surec_dipnot": "Satış Siparişi #2061 (23.11.2026) - UNİROBOTİCS ROBOTİK SİSTEMLER SAN.VE TİC.A.Ş.",
+  "ana": [
+   {
+    "kod": "GMP-101-230036",
+    "miktar": 2.0
+   },
+   {
+    "kod": "GMP-101-230035",
+    "miktar": 1.0
+   },
+   {
+    "kod": "GMP-101-230032",
+    "miktar": 2.0
+   },
+   {
+    "kod": "GMP-101-230040",
+    "miktar": 2.0
+   },
+   {
+    "kod": "GMP-101-230013",
+    "miktar": 1.0
+   }
+  ],
+  "ertelenen": [],
+  "yari_mamul": [],
+  "uyari": [],
+  "bilgi": [],
+  "sadece_ana_hat": [
+   "GMP-101-230013"
+  ]
+ },
+ {
+  "plan_no": "SIP-2062",
+  "fatura": "Satış Siparişi #2062",
+  "fatura_tarihi": "24.11.2026",
+  "cari": "KEMALPAŞA BELEDİYE BAŞKANLIĞI",
+  "emir_tarihi": "2026-12-02 09:00:00",
+  "aciklama": "ALICI ANTENİ ÇUBUĞU - KEMALPAŞA BELEDİYESİ",
+  "surec_dipnot": "Satış Siparişi #2062 (24.11.2026) - KEMALPAŞA BELEDİYE BAŞKANLIĞI",
+  "ana": [
+   {
+    "kod": "YMGMÇBK0001",
+    "miktar": 10.0
+   }
+  ],
+  "ertelenen": [],
+  "yari_mamul": [],
+  "uyari": [],
+  "bilgi": []
+ },
+ {
+  "plan_no": "SIP-2066",
+  "fatura": "Satış Siparişi #2066",
+  "fatura_tarihi": "01.12.2026",
+  "cari": "UNİROBOTİCS ROBOTİK SİSTEMLER SAN.VE TİC.A.Ş.",
+  "emir_tarihi": "2026-12-02 09:00:00",
+  "aciklama": "30 MM NAMLU ADAPTÖRÜ - UNİROBOTİCS",
+  "surec_dipnot": "Satış Siparişi #2066 (01.12.2026) - UNİROBOTİCS ROBOTİK SİSTEMLER SAN.VE TİC.A.Ş.",
+  "ana": [
+   {
+    "kod": "GMP-101-230038",
+    "miktar": 1.0
+   }
+  ],
+  "ertelenen": [],
+  "yari_mamul": [],
+  "uyari": [],
+  "bilgi": []
+ },
+ {
+  "plan_no": "SIP-2067",
+  "fatura": "Satış Siparişi #2067",
+  "fatura_tarihi": "01.12.2026",
+  "cari": "FATİH EMİRDAĞ FAEM ELEKTRONİK",
+  "emir_tarihi": "2026-12-02 09:00:00",
+  "aciklama": "GEMVOICE IR-610 B ANONS ALICI (TELSİZSİZ) - FAEM",
+  "surec_dipnot": "Satış Siparişi #2067 (01.12.2026) - FATİH EMİRDAĞ FAEM ELEKTRONİK",
+  "ana": [
+   {
+    "kod": "GMP-101-230093",
+    "miktar": 50.0
+   }
+  ],
+  "ertelenen": [],
+  "yari_mamul": [
+   {
+    "kod": "YMGMKRT0004",
+    "miktar": 50.0
+   },
+   {
+    "kod": "YMGMÇBK0001",
+    "miktar": 50.0
+   }
+  ],
+  "uyari": [],
+  "bilgi": []
+ }
+]

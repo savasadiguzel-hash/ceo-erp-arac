@@ -36,6 +36,9 @@ def recete_girdileri(kod):
     if not rs: raise ValueError(f'Reçete girdisi yok: {kod}')
     tuketilen = {r[3] for r in rs if r[2] != 2}
     alt_hatlar = {r[0] for r in rs if r[1] in tuketilen and len({x[0] for x in rs}) > 1}
+    if kod in p.get('sadece_ana_hat', []):   # paralel hatlar (ör. 230013'te BRSLAKS001) emre katılmaz
+        cur.execute("SELECT Id FROM StokKarti WHERE Kodu=? AND Aktif=1", kod); ana_id = cur.fetchone()[0]
+        alt_hatlar |= {r[0] for r in rs if r[1] != ana_id}
     out = [r[2:] for r in rs if r[0] not in alt_hatlar]
     for r in out:
         if r[3] is None: raise ValueError(f'{kod}: reçete girdisinde BirimId NULL (KartId {r[1]})')
