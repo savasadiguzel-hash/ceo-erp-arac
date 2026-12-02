@@ -17,8 +17,11 @@ from PyQt5.QtWidgets import (
 
 from config       import DB_DEFAULTS
 from db.baglanti  import get_connection
-from db.sorgular  import tum_is_emirleri_listesi, is_emri_malzeme_listesi
+from db.sorgular  import tum_is_emirleri_listesi, is_emri_malzeme_listesi, takip_karti_verisi
 from logic.pdf_is_emri import is_emri_pdf_olustur
+from logic.takip_karti import kart_olustur, katalog_oku
+from logic.pdf_takip_karti import takip_karti_pdf_olustur
+from ui.dlg_takip_karti import TakipKartiDialog
 
 
 DURUM_ETIKET = {
@@ -254,6 +257,17 @@ class IsEmriFormuTab(QWidget):
         )
         self._pdf_btn.clicked.connect(self._pdf_olustur)
         btn_row.addWidget(self._pdf_btn)
+        self._kart_btn = QPushButton("🧾 Takip Kartı (UR-FR-01)")
+        self._kart_btn.setToolTip("AS9100 İş Emri / Üretim Takip Kartı — işaretli emirler, "
+                                  "yoksa seçili emir için")
+        self._kart_btn.setFixedHeight(34)
+        self._kart_btn.setStyleSheet(
+            "QPushButton{background:#00695c;color:white;font-weight:bold;"
+            "border-radius:5px;padding:0 14px;}"
+            "QPushButton:hover{background:#004d40;}"
+        )
+        self._kart_btn.clicked.connect(self._takip_karti_olustur)
+        btn_row.addWidget(self._kart_btn)
         lay.addLayout(btn_row)
 
         return w
@@ -490,3 +504,56 @@ class IsEmriFormuTab(QWidget):
         self._yenile_btn.setEnabled(True)
         self._durum_lbl.setText("Hata!")
         QMessageBox.critical(self, "Bağlantı Hatası", mesaj)
+
+    # ── UR-FR-01 Takip Kartı ──────────────────────────────────────────────────
+
+    def _takip_karti_olustur(self):
+        emirler = self._tikli_emirler() or ([self._secili_emir] if self._secili_emir else [])
+        if not emirler:
+            QMessageBox.information(self, "Takip Kartı", "Önce bir iş emri seçin.")
+            return
+        dlg = TakipKartiDialog(self, len(emirler))
+        if dlg.exec_() != dlg.Accepted:
+            return
+        secim = dlg.secim()
+        tarih = datetime.now().strftime("%Y%m%d")
+
+        def dosya_adi(e):
+            kod = (e.get("Kodu") or "emir").replace("/", "_").replace("\\", "_")
+            return f"takip_karti_{kod}_{tarih}.pdf"
+
+        if len(emirler) == 1:
+            dosya, _ = QFileDialog.getSaveFileName(
+                self, "Takip Kartı Kaydet", dosya_adi(emirler[0]), "PDF Dosyası (*.pdf)")
+            if not dosya:
+                return
+            hedefler = [(emirler[0], dosya)]
+        else:
+            klasor = QFileDialog.getExistingDirectory(
+                self, f"{len(emirler)} takip kartı için kayıt klasörü seçin")
+            if not klasor:
+                return
+            hedefler = [(e, os.path.join(klasor, dosya_adi(e))) for e in emirler]
+
+        try:
+            katalog = katalog_oku()
+        except Exception as e:
+            katalog = {"dokumanlar": {}, "rota": {}}
+            QMessageBox.warning(self, "Takip Kartı",
+                                f"Ürün–doküman kataloğu okunamadı, katalogsuz devam ediliyor:\n{e}")
+        hatalar, tamam = [], []
+        for e, dosya in hedefler:
+            try:
+                kart = kart_olustur(takip_karti_verisi(self._conn, e["Id"]), secim, katalog)
+                takip_karti_pdf_olustur(dosya, kart)
+                tamam.append(dosya)
+                self.durum_guncelle.emit(f"Takip kartı kaydedildi: {dosya}")
+            except Exception as ex:
+                hatalar.append(f"{e.get('Kodu', '?')}: {ex}")
+        if hatalar:
+            QMessageBox.warning(self, "Takip Kartı",
+                                f"{len(tamam)}/{len(hedefler)} kart oluşturuldu.\n\nHatalar:\n"
+                                + "\n".join(hatalar))
+        else:
+            QMessageBox.information(self, "Takip Kartı",
+                                    "Oluşturuldu:\n" + "\n".join(tamam))

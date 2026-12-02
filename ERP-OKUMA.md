@@ -865,3 +865,38 @@ TUSAŞ `1092026-3` planı (2026-11-20): 230016 hattındaki HMKAPAK0003/4/5 girdi
 **Sayım öncesi liste (`tools/sene_sonu_uretim/sayim_oncesi_liste.py <eksik_giris.xlsx> <recete_ikikat_yedek.json> <çıktı.xlsx>`, salt okuma):** Muhasebenin stoğa ekleyeceği kalemleri kod bazında toplar (tek fiş, tarih ≤ en erken emir tarihi − 1). 230016 iki kat düzeltmesiyle SYM202600003'ün çakıştığı kalemleri "ERP'de fazla" olarak listeler (düşülecek = min(iade, SYM); kullanıcı kararı: çıkış yapılmaz, sayımda düzelir). Açık satış siparişlerinden (`StokSiparis.Turu='1'`, durum `DEVAM EDİYOR`; `KalanMiktar` faturaya bağlı satışlarda düşer, bağlanmamışlarda aynı cari+ürün için sipariş tarihinden sonraki faturalar düşülür) üretim ihtiyacını çıkarır ve reçeteyi çok seviyeli patlatarak eksik malzemeyi sıralı düşümle hesaplar. Birim adı: `[CeoCommon].dbo.StokBirim.StokBirimAciklama` ↔ `StokKarti.StokBirim`.
 
 **Fatura ↔ üretim farkı (`tools/sene_sonu_uretim/fatura_uretim_fark.py <fatura_emir_uyum.xlsx> <çıktı.xlsx>`, salt okuma):** 2026'da satılan reçeteli ürünler için Açılış (31.12.2025) + Üretim (IslemKodu 16) − Satış (2 + faturasız 6) + Diğer = Bugünkü bakiye; bekleyen fatura birebir emirler eklenerek "işler bitince bakiye" verilir. 2026-11-20: 31 ürün, bekleyen 5 iş kapanınca eksi kalan yok.
+
+---
+
+## Satış Siparişi → Üretim Emri (2026-12-02)
+
+**Analiz (`tools/sene_sonu_uretim/siparis_emir_ihtiyac.py [YYYYMMDD]`, salt okuma):** `StokSiparis.Turu='1'`, durum `DEVAM EDİYOR`, tarih ≥ parametre olan sipariş satırlarının açık miktarını bulur (`KalanMiktar`; faturaya bağlanmamışsa aynı cari+ürün için sipariş sonrası satışlar düşülür). Ürün bazında net ihtiyaç = açık sipariş − max(bakiye,0) − açık emirlerin (DurumId≠5, hareketi oluşmamış ana hat) talebi. Net > 0 olanlar için reçete çok seviyeli patlatılır (açık emir girdileri önce stoktan rezerve edilir); `:XX` kartları "operasyon (fason/hizmet alımı)" olarak ayrı gösterilir. **Not:** YM reçetelerinin hattı `UretimReceteHatPlani.Tipi=2` olabilir (YMGMKRT0004, YMGMÇBK0001); patlatmada `Tipi=1` filtresi kullanılmamalı, ana hat `hk.Kodu=r.Kodu` ile seçilir.
+
+**Emir yazma:** `plan_siparis_20261202.json` + `emir_yaz.py` (sipariş başına 1 emir; `fatura` alanı `Satış Siparişi #NNNN`, `SurecDipnot`'a yazılır ve mükerrer kontrolünde kullanılır; mevcut stok önce eski siparişe ayrılır). Yeni plan seçeneği `sadece_ana_hat: [kod]`: çok hatlı reçetede ana hattın tüketmediği paralel hatlar (ör. 230013'te BRSLAKS001) emre katılmaz; önceki 230013 emri `ŞİRKET.962026-2` ile aynı düzen. `UretimEmri.SiparisId` doldurulmadı (sistemde hiç kullanılmıyor).
+
+**2026-12-02 açılan emirler (Kasım–Aralık siparişleri, DurumId=3):**
+
+| Emir | Sipariş | Hatlar |
+|---|---|---|
+| ŞİRKET.2122026-1 | #2050 Gerede Bel. | YMGMKRT0004 ×1 |
+| ŞİRKET.2122026-2 | #2054 MKE | 230036 ×7 (2 adet stoktan) |
+| ŞİRKET.2122026-3 | #2060 Oğuz Yılmaz | 230063 ×4 + YM KRT0004 ×4, ÇBK0001 ×4 |
+| ŞİRKET.2122026-4 | #2061 Unirobotics | 230036 ×2, 230035 ×1, 230032 ×2, 230040 ×2, 230013 ×1 |
+| ŞİRKET.2122026-5 | #2062 Kemalpaşa Bel. | YMGMÇBK0001 ×10 |
+| ŞİRKET.2122026-6 | #2066 Unirobotics | 230038 ×1 |
+| ŞİRKET.2122026-7 | #2067 FAEM | 230093 ×50 + YM KRT0004 ×50, ÇBK0001 ×50 |
+
+Açılmayanlar: 230107 (#2053 TEZ, mevcut `ŞİRKET.2082026-1` ×45 karşılıyor), 230034 ×2 (#2061, reçete yok — yalnız `:XX` operasyon kartları var), stoktan karşılananlar. 230035/230038/230040 reçetelerinde `:110` operasyonu iki kez yazılı (iki kat değil, tek satır tekrar). Eksik malzeme (22 kalem): `siparis_emir_eksik_malzeme_20261202.xlsx` (yerel).
+
+---
+
+## UR-FR-01 İş Emri / Üretim Takip Kartı (2026-12-02, salt okuma)
+
+AS9100 tarzı "İş Emri / Üretim Takip Kartı (Router)" — numune: `Kopya UR-FR-01 IS EMRI URETIM TAKIP KARTI_R00 (2).xlsx`. Excel gerekmeden fpdf2 ile yatay A4 PDF çizilir; emir başına tek kart, uzun listelerde satır eklenir, sayfa no `x / N` otomatik, tablo başlıkları her sayfada tekrar eder.
+
+- **Arayüz:** İş Emri Formu sekmesi → **🧾 Takip Kartı (UR-FR-01)** (işaretli emirler; işaret yoksa seçili emir). Pencere: Üretim Tipi (P/N/İ/T/S/R, varsayılan T), Gizlilik, isteğe bağlı planlanan bitiş, proje, Bölüm 9 özel gereksinim.
+- **Kod:** `db/sorgular.py::takip_karti_verisi` (emir + `UretimEmriHatPlani` + `UretimEmriHatPlaniGirdi`; masraf girdileri `StokMasrafKarti`, birim `[CeoCommon].dbo.StokBirim`), `logic/takip_karti.py` (kart modeli), `logic/pdf_takip_karti.py` (çizim), `ui/dlg_takip_karti.py`.
+- **Dolum:** Bölüm 1 sipariş no + müşteri `SurecDipnot`'tan ("Satış Siparişi #NNNN (tarih) - MÜŞTERİ"); Bölüm 2 = ana hatlar (HatTipi=1); Bölüm 5 = `:XX` olmayan stok girdileri (aynı kod toplanır, yarı mamul "YM" işaretli); Bölüm 7 seri no satırı = toplam adet (8–50).
+- **Rota (Bölüm 4) varsayılanı:** Kit Çekme → her parçanın `KOD:NN` operasyonları "Dış Kaynaklı Proses – … (KOD:NN)", hepsi dış kaynak (fason) → montaj adımları → (üretim tipi İ/N ise FAI) → Son Kontrol → Etiketleme → Paketleme → Depoya Teslim → 3 boş satır. Operasyon sırası ada göre: Kesim → Torna → Freze/CNC → Tel Erozyon → Isıl İşlem → Taşlama → Polisaj → Kaplama/Eloksal/Boya → Lazer Kazıma → Perçin; tanınmayanlar sonda (kullanıcı kararı: Torna → Tel Erozyon → Isıl İşlem → Taşlama → Kaplama; Polisaj/Lazer yeri varsayım).
+- **Ürün–doküman kataloğu:** `sablonlar/urun_dokuman_katalogu.xlsx` (exe'de `dist\sablonlar\`). `Dokumanlar` sayfası → Bölüm 3; `Rota` sayfası varsa montaj adımları buradan, yoksa emirdeki yarı mamul hatlarından ("Alt Montaj – …"). Rota adımında parantez içindeki kod emirde yoksa adım atlanır (ör. aküsüz modelde Batarya Grubu). İlk kayıt: GMP-101-230015 Sabit Işık Kaynağı (SRC.01.02.03 + mekanik montaj dokümanı; ikisi de kontrollü sürüm değil, rev boş).
+- **Önizleme (emir açılmadan):** `python tools/takip_karti_onizleme.py GMP-101-230015 18 cikti.pdf --haric YMB-V00R01-220017` — reçeteden çok seviyeli kart; birden fazla aktif reçeteli YM'de en çok satırlı reçete alınır (220014 → 11 satır). Reçetesiz YM'ler listelenir.

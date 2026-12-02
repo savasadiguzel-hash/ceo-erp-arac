@@ -16,6 +16,8 @@ python -m PyInstaller ^
 echo.
 if %errorlevel% == 0 (
     copy /Y config.json dist\config.json > nul
+    rem Urun-dokuman katalogu: dist'te yoksa kopyala, elle duzenlenmis olani ezme
+    if not exist dist\sablonlar\urun_dokuman_katalogu.xlsx xcopy /I /Y sablonlar\urun_dokuman_katalogu.xlsx dist\sablonlar\ > nul
     echo TAMAMLANDI: dist\CEO-ERP-Araclar.exe
 ) else (
     echo HATA: Derleme basarisiz. Ciktiyi kontrol edin.

@@ -2558,3 +2558,54 @@ def is_emri_malzeme_listesi(conn, emir_id):
             return [dict(zip(cols, r)) for r in cur.fetchall()]
     except Exception:
         return []
+
+
+def takip_karti_verisi(conn, emir_id):
+    """UR-FR-01 Üretim Takip Kartı için emir başlığı + hatlar + girdiler (salt okuma).
+
+    Döner: {"emir": {...}, "hatlar": [...], "girdiler": [...]}
+      hatlar   : sira, HatTipi (1 ana / 2 yarı mamul), Kodu, Adi, Miktar, Birim
+      girdiler : HatSira, HatKodu, Tipi (1 stok / 2 masraf), Kodu, Adi, Miktar, Birim
+    """
+    with cursor_ctx(conn) as cur:
+        cur.execute("""
+            SELECT ue.Id, ue.Kodu, ISNULL(ue.Aciklama,'') AS Aciklama,
+                   ue.UretimEmriTarihi, ue.PlanlananBitisTarih, ue.DurumId,
+                   ISNULL(ue.SurecDipnot,'') AS SurecDipnot
+            FROM UretimEmri ue WHERE ue.Id = ?""", emir_id)
+        cols = [c[0] for c in cur.description]
+        r = cur.fetchone()
+        if not r:
+            raise ValueError(f"Üretim emri bulunamadı: {emir_id}")
+        emir = dict(zip(cols, r))
+
+        cur.execute("""
+            SELECT h.Id, h.sira, h.HatTipi, sk.Kodu, sk.Adi, h.TalepMiktari AS Miktar,
+                   ISNULL(b.StokBirimAciklama,'') AS Birim
+            FROM UretimEmriHatPlani h
+            JOIN StokKarti sk ON sk.Id = h.KartId
+            LEFT JOIN [CeoCommon].dbo.StokBirim b ON b.StokBirimID = sk.StokBirim
+            WHERE h.UretimEmriId = ?
+            ORDER BY h.sira, h.Id""", emir_id)
+        cols = [c[0] for c in cur.description]
+        hatlar = [dict(zip(cols, x)) for x in cur.fetchall()]
+
+        cur.execute("""
+            SELECT h.sira AS HatSira, hk.Kodu AS HatKodu, g.Tipi,
+                   COALESCE(s.Kodu, m.Kodu) AS Kodu, COALESCE(s.Adi, m.Adi) AS Adi,
+                   g.TalepMiktar AS Miktar, ISNULL(b.StokBirimAciklama,'') AS Birim
+            FROM UretimEmriHatPlaniGirdi g
+            JOIN UretimEmriHatPlani h ON h.Id = g.UretimEmriHatPlaniId
+            JOIN StokKarti hk ON hk.Id = h.KartId
+            LEFT JOIN StokKarti s       ON g.Tipi = 1 AND s.Id = g.KartId
+            LEFT JOIN StokMasrafKarti m ON g.Tipi = 2 AND m.Id = g.KartId
+            LEFT JOIN [CeoCommon].dbo.StokBirim b ON b.StokBirimID = s.StokBirim
+            WHERE h.UretimEmriId = ?
+            ORDER BY h.sira, g.Id""", emir_id)
+        cols = [c[0] for c in cur.description]
+        girdiler = [dict(zip(cols, x)) for x in cur.fetchall()]
+
+    for d in hatlar + girdiler:
+        d["Adi"] = (d.get("Adi") or "").replace("\r", " ").replace("\n", " ").strip()
+        d["Miktar"] = float(d.get("Miktar") or 0)
+    return {"emir": emir, "hatlar": hatlar, "girdiler": girdiler}
