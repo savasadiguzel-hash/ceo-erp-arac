@@ -719,6 +719,12 @@ python tools/etiket/etiket.py --kod X --yazici <IP>                      # doğr
 python tools/etiket/etiket.py --coz S326552                              # okutulan değer → kart
 ```
 
+**Raf / konum etiketi (`tools/etiket/raf_etiket.py`, 2026-12-03):** ERP'ye bağlanmaz. `A1, A2 … B1 …` sırasıyla raf etiketi basar. Solda QR (içerik = etiket metni), sağda büyük kalın yazı. `barkod/etiket.py` içindeki ZPL kaçışı ve USB gönderimini kullanır. Parametreler: `--harf A-C|A,D`, `--sayi 1-10|1,3,5`, `--liste A1,A7,B12`, `--ayrac -` (A-1), `--hane 2` (A01), `--kopya`, `--olcu 70x30`, `--dpi 203|300`, `--qr-yok`, `--usb [yazıcı]`. `--usb` verilmezse yalnız ZPL üretir.
+
+```
+python tools/etiket/raf_etiket.py --harf A-C --sayi 1-10 --usb
+```
+
 **Yerleşim (Yalnız QR — 2026-11-24):** Solda QR kod (`S######`), sağ sütunda yalnızca üstte kalın/büyük stok kodu (sığması için otomatik küçültülür) ve altında stok adı (en fazla 5 satır) yer alır. Çizgili Code128 barkod ve alttaki `S###### BİRİM` yazısı kaldırıldığı için etiket üzerinde yalnızca QR kod, stok kodu ve stok adı görünür (`S######` değeri sadece QR kodun içinde arka planda taşınır). ZPL'de `^CI28` (UTF-8), `^FH` ile `\ ^ ~` kaçışı ve `^BQN,2,mag` kullanılır.
 
 **Henüz doğrulanmadı (yazıcı gelince):** yerleşik font 0'ın Türkçe karakterleri (`ğ ş İ ı`) basıp basmadığı. Basmazsa `--font E:TT0003M_.TTF` ya da yazıcıya yüklenecek bir Unicode font kullanılacak. `^BQ` QR'ın üst boşluk kayması da kontrol edilecek. PNG önizleme Arial Narrow ile yapılan yaklaşık bir çizimdir.
